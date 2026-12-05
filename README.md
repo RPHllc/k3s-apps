@@ -29,6 +29,12 @@ separately by the operator.
 | --- | --- |
 | Vaultwarden | `vaultwarden-secret` in `vaultwarden`, key `ADMIN_TOKEN` |
 | Open WebUI | OpenAI credential Secret referenced in `values/open-webui/base.yaml` |
+| Nextcloud | `nextcloud-runtime-auth` in `nextcloud`, keys `nextcloud-username` and `nextcloud-password` |
+
+Open WebUI upgrades across database migrations need a rehearsal with restored
+data. Verify sign-in and a fresh chat before accepting the rollout.
+[Upgrade Nextcloud one major at a time](https://docs.nextcloud.com/server/latest/admin_manual/maintenance/upgrade.html).
+Finish each major's database and background migrations before proceeding.
 
 ## Conductor maintenance
 
