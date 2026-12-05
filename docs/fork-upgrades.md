@@ -1,19 +1,26 @@
 # Upgrade applications from Vitor's fork
 
 Use the fork as the deployment checkout. The upstream repository is
-`RPHllc/k3s-apps`. Review the upstream commit you want, integrate it on a branch
-in the fork, and preserve the fork's local configuration. Inspect `git status`
-and the fork's history before merging. A tracked override remains tracked,
-even though the upstream repository ignores new local override files.
+`RPHllc/k3s-apps`. Before integrating an upstream commit, check `git status`
+and the fork's history. Leave Vitor's settings in
+`values/<application>/override2.yaml` so upstream changes to shared
+`base.yaml` files do not replace his settings.
+
+If the fork currently customizes a shared values file, first compare it with the
+upstream version and move only the fork-specific settings into
+`override2.yaml`. Preserve the resulting file before updating the shared base.
+An already tracked override stays tracked. New local override files are ignored
+by upstream Git rules, so preserve the fork's private copies across checkouts.
 
 ## Preserve the fork's configuration
 
 - Resolve the release name, namespace, and values directory from
   `helmfile.yaml.gotmpl`. The CoreDNS release uses `values/coredns/`.
 - Put Vitor's domain names, ingress settings, storage settings, endpoints, and
-  resource sizes in `values/<application>/override.yaml`. If present,
-  `override2.yaml` loads first. The shared values load before either override.
-  Helmfile's chart and explicit image pins apply after the values files.
+  resource sizes in `values/<application>/override2.yaml`. If the fork also has
+  `override.yaml`, Helmfile loads it after the shared values and before
+  `override2.yaml`. When both set a key, `override2.yaml` wins.
+  Helmfile's chart and explicit image pins remain centralized.
 - Keep credentials in the fork's Kubernetes Secrets. Check names and keys
   against the target chart before deploying. For Nextcloud, the default
   reference is `nextcloud-runtime-auth` in `nextcloud` with keys
