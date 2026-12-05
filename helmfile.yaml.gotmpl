@@ -115,7 +115,7 @@ releases:
     version: 8.5.10
     values:
       - values/common/storage-longhorn.yaml
-      - values/nextcloud/base.yaml
+      - values/nextcloud/runtime.yaml
       {{- if isFile "values/nextcloud/override2.yaml" }}
       - values/nextcloud/override2.yaml
       {{- end }}
