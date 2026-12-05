@@ -1,2 +1,5 @@
 *.yaml text eol=lf
 *.yml  text eol=lf
+
+# Suppress diff rendering of the retired Nextcloud credential file.
+values/nextcloud/base.yaml -diff linguist-generated=true

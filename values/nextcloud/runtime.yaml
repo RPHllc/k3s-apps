@@ -52,8 +52,11 @@ redis:
 # --- NEXTCLOUD APPLICATION CONFIG ---
 nextcloud:
   host: nextcloud.casarp.us
-  username: rp
-  password: ok
+  existingSecret:
+    enabled: true
+    secretName: nextcloud-runtime-auth
+    usernameKey: nextcloud-username
+    passwordKey: nextcloud-password
 
   # Mail config
   mail:
