@@ -112,10 +112,14 @@ releases:
     createNamespace: true
     namespace: nextcloud
     chart: nextcloud/nextcloud
-    version: 8.5.10
+    version: 8.9.1
+    atomic: false
     values:
       - values/common/storage-longhorn.yaml
       - values/nextcloud/runtime.yaml
       {{- if isFile "values/nextcloud/override2.yaml" }}
       - values/nextcloud/override2.yaml
       {{- end }}
+    set:
+      - name: image.tag
+        value: '32.0.15-apache@sha256:5beceff30e2d8f903efc286ee0291eb22d07f2cc3475cb869018de84e03f27e4'
