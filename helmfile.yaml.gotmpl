@@ -28,6 +28,12 @@ releases:
     atomic: false
     values:
       - values/longhorn/base.yaml
+      {{- if isFile "values/longhorn/override2.yaml" }}
+      - values/longhorn/override2.yaml
+      {{- end }}
+      {{- if isFile "values/longhorn/override.yaml" }}
+      - values/longhorn/override.yaml
+      {{- end }}
 
   - name: coredns-custom-config
     createNamespace: false
@@ -38,6 +44,9 @@ releases:
       - values/coredns/base.yaml
       {{- if isFile "values/coredns/override2.yaml" }}
       - values/coredns/override2.yaml
+      {{- end }}
+      {{- if isFile "values/coredns/override.yaml" }}
+      - values/coredns/override.yaml
       {{- end }}
   
   - name: vaultwarden
@@ -51,6 +60,9 @@ releases:
       - values/vaultwarden/base.yaml
       {{- if isFile "values/vaultwarden/override2.yaml" }}
       - values/vaultwarden/override2.yaml
+      {{- end }}
+      {{- if isFile "values/vaultwarden/override.yaml" }}
+      - values/vaultwarden/override.yaml
       {{- end }}
     set:
       - name: image.tag
@@ -68,6 +80,9 @@ releases:
       {{- if isFile "values/open-webui/override2.yaml" }}
       - values/open-webui/override2.yaml
       {{- end }}
+      {{- if isFile "values/open-webui/override.yaml" }}
+      - values/open-webui/override.yaml
+      {{- end }}
     set:
       - name: image.tag
         value: '0.13.5@sha256:e0dc5a8bf5c71cadf339d1e7b9408b357da75fb2854f82cad57a1609fadf2a22'
@@ -81,6 +96,9 @@ releases:
       - values/glance/base.yaml
       {{- if isFile "values/glance/override2.yaml" }}
       - values/glance/override2.yaml
+      {{- end }}
+      {{- if isFile "values/glance/override.yaml" }}
+      - values/glance/override.yaml
       {{- end }}
     set:
       - name: image.tag
@@ -104,6 +122,9 @@ releases:
       {{- if isFile "values/glance-k8s/override2.yaml" }}
       - values/glance-k8s/override2.yaml
       {{- end }}
+      {{- if isFile "values/glance-k8s/override.yaml" }}
+      - values/glance-k8s/override.yaml
+      {{- end }}
     set:
       - name: image.tag
         value: 'v0.5.9@sha256:354aaf3a6d82cbd7f0e1288d67eac64a24382424f474424aae74b953afaba16b'
@@ -119,6 +140,9 @@ releases:
       - values/nextcloud/runtime.yaml
       {{- if isFile "values/nextcloud/override2.yaml" }}
       - values/nextcloud/override2.yaml
+      {{- end }}
+      {{- if isFile "values/nextcloud/override.yaml" }}
+      - values/nextcloud/override.yaml
       {{- end }}
     set:
       - name: image.tag
