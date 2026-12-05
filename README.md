@@ -21,10 +21,11 @@ storage bindings. For stateful upgrades, verify a fresh TrueNAS backup and an
 isolated restore before changing the application or its storage. Longhorn
 manager and volume engine upgrades follow Longhorn's supported release sequence.
 
-Put cluster-specific settings in `values/<application>/override.yaml`.
-Helmfile loads it after the shared values and any legacy `override2.yaml`.
-Chart versions and explicit image pins belong in the Helmfile. Create required
-Kubernetes Secrets separately.
+Put fork-specific settings in `values/<application>/override2.yaml`. Upstream
+updates can then replace shared values without overwriting those settings.
+Helmfile loads the shared values first, then `override.yaml` if present, then
+`override2.yaml` if present. Chart versions and explicit image pins belong in
+the Helmfile. Create required Kubernetes Secrets separately.
 
 For Vitor's fork, use the [fork upgrade runbook](docs/fork-upgrades.md).
 [CLAUDE.md](CLAUDE.md) points Claude to that workflow.
