@@ -1,97 +1,41 @@
-# k3s Homelab Applications
+# RP K3s applications
 
-This repository contains the configuration to deploy and manage applications on a K3s cluster using Helmfile.
+[helmfile.yaml.gotmpl](helmfile.yaml.gotmpl) is the source of truth for the chart
+versions and explicit image pins of the releases enrolled here.
+Use [values/](values/) for application configuration. K3s itself and the Helm
+client are managed on the cluster hosts.
 
-## Prerequisites
+## Inspect or deploy a release
 
-Before you begin, ensure you have the following tools installed and configured:
+Use the RP cluster context and review an exact commit. Examples use Vaultwarden.
 
-*   `kubectl`: Configured to connect to your K3s cluster.
-*   `helm`: The Kubernetes package manager.
-*   `helmfile`: The declarative spec for deploying Helm charts.
-*.  
-
-## 1. Secret Configuration
-
-TO DO 
- - CURRENTLY SECRETS ARE HARDCODED IN THE CONFIGURATION FILES
- - THE INSTRUCTIONS FOR THE SECRETS BELOW DO NOT WORK YET
-
-### Vaultwarden Admin Token
-
-This secret stores the admin token for Vaultwarden's admin interface.
-
-**IMPORTANT:** Replace `YOUR_SUPER_SECRET_TOKEN` with your own strong, random token.
-
-```bash
-kubectl create secret generic vaultwarden-secret \
-  --from-literal=ADMIN_TOKEN='YOUR_SUPER_SECRET_TOKEN' \
-  -n vaultwarden
+```sh
+helmfile --file helmfile.yaml.gotmpl list
+helmfile --file helmfile.yaml.gotmpl --selector name=vaultwarden template
+helmfile --file helmfile.yaml.gotmpl --selector name=vaultwarden diff --suppress-secrets
 ```
 
-### Open WebUI API Key
+Apply the same selector from the reviewed commit during the approved rollout,
+and then verify the running image, readiness, application endpoint, and existing
+storage bindings. For stateful upgrades, verify a fresh TrueNAS backup and an
+isolated restore before changing the application or its storage. Longhorn
+manager and volume engine upgrades follow Longhorn's supported release sequence.
 
-This secret stores the API key for Open WebUI.
+Keep host-specific overrides in the ignored `values/<application>/override2.yaml`
+file when the release supports one. Any required Kubernetes Secrets are created
+separately by the operator.
 
-**IMPORTANT:** Replace `YOUR_API_KEY` with a secure key of your choice.
+| Release | Expected credential reference |
+| --- | --- |
+| Vaultwarden | `vaultwarden-secret` in `vaultwarden`, key `ADMIN_TOKEN` |
+| Open WebUI | OpenAI credential Secret referenced in `values/open-webui/base.yaml` |
 
-```bash
-kubectl create secret generic open-webui-secrets \
-  --from-literal=openai-api-key='YOUR_API_KEY' \
-  -n open-webui
-```
+## Conductor maintenance
 
-## 2. Deployment
-
-You can deploy all services at once or one by one.
-
-### Deploy All Services
-
-To deploy all applications defined in `helmfile.yaml`, run:
-
-```bash
-helmfile apply
-```
-
-### Deploy a Single Service
-
-To deploy a specific service, use the `-l` (selector) flag with the name of the release. Here are the commands for each service:
-
-*   **Vaultwarden**
-    ```bash
-    helmfile apply -l name=vaultwarden
-    ```
-
-*   **Open WebUI**
-    ```bash
-    helmfile apply -l name=open-webui
-    ```
-
-*   **Glance**
-    ```bash
-    helmfile apply -l name=glance
-    ```
-
-## 3. Customization
-
-Each application has a `base.yaml` file with the default configuration. To customize an application, you should not edit the `base.yaml` file directly. Instead, you should create an `override.yaml` file.
-
-This approach allows you to receive updates to the `base.yaml` files without creating merge conflicts with your local changes.
-
-### Customization Workflow
-
-1.  **Copy the Example:** For the application you want to customize, copy the `override.yaml.example` to a new file named `override.yaml`. For example, for Vaultwarden:
-
-    ```bash
-    cp values/vaultwarden/override.yaml.example values/vaultwarden/override.yaml
-    ```
-
-2.  **Add Your Overrides:** Add your custom values to the `override.yaml` file. Any value you set in this file will override the default value in `base.yaml`.
-
-3.  **Find Configurable Values:** To see all possible configuration options for a chart, you can use the `helm show values` command. For example, for Vaultwarden:
-
-    ```bash
-    helm show values vaultwarden/vaultwarden
-    ```
-
-    Use the output of this command to find the values you want to override in your `override.yaml`.
+Propose K3s application changes in this repository. For an upgrade, change the
+release's pin in `helmfile.yaml.gotmpl` and update its values only where the new
+version requires it. For a new application, add a named release and its
+`values/<application>/base.yaml`. Keep both changes together in a reviewed pull
+request. Include the upstream release, rendered change, and any migration or
+recovery requirements. Repository discovery and a version recommendation do not
+grant cluster deployment authority.

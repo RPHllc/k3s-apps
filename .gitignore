@@ -10,3 +10,4 @@ secrets/**
 
 # local overrides
 **/override.yaml
+**/override2.yaml
