@@ -1,0 +1,3 @@
+defaultSettings:
+  concurrentAutomaticEngineUpgradePerNodeLimit: 0
+  v2DataEngine: false

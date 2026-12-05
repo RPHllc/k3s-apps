@@ -18,6 +18,11 @@ persistence:
 
 image:
   repository: ghcr.io/open-webui/open-webui
+
+websocket:
+  manager: ''
+  redis:
+    enabled: false
   # tag: '0.6.30'
 
 ollama:
@@ -45,7 +50,9 @@ pipelines:
   extraEnvVars: []
 
 # -- A list of Ollama API endpoints. These can be added in lieu of automatically installing the Ollama Helm chart, or in addition to it.
-ollamaUrls: [http://10.0.154.244:11434, http://10.0.154.245:11434]
+ollamaUrls:
+  - 'http://10.0.154.244:11434'
+  - 'http://10.0.154.245:11434'
 
 # -- Env vars added to the Open WebUI deployment. Most up-to-date environment variables can be found here: https://docs.openwebui.com/getting-started/env-configuration/
 extraEnvVars:

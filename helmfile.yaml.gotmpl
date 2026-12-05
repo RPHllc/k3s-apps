@@ -8,6 +8,8 @@ repositories:
     url: https://nextcloud.github.io/helm/
   - name: open-webui
     url: https://helm.openwebui.com
+  - name: longhorn
+    url: https://charts.longhorn.io
   - name: glance-k8s
     oci: true
     url: oci://ghcr.io/lukasdietrich/glance-k8s/chart
@@ -18,6 +20,15 @@ helmDefaults:
   timeout: 900
 
 releases:
+  - name: longhorn
+    createNamespace: false
+    namespace: longhorn-system
+    chart: longhorn/longhorn
+    version: 1.13.0
+    atomic: false
+    values:
+      - values/longhorn/base.yaml
+
   - name: coredns-custom-config
     createNamespace: false
     namespace: kube-system
@@ -34,24 +45,32 @@ releases:
     namespace: vaultwarden
     chart: vaultwarden/vaultwarden
     version: 0.46.4
+    atomic: false
     values:
       - values/common/storage-longhorn.yaml
       - values/vaultwarden/base.yaml
       {{- if isFile "values/vaultwarden/override2.yaml" }}
       - values/vaultwarden/override2.yaml
       {{- end }}
+    set:
+      - name: image.tag
+        value: '1.37.5-alpine@sha256:bbe684a02d6b0db54256ff88eac9754f4519284a7b26314afc241fd7d0918191'
 
   - name: open-webui
     createNamespace: true
     namespace: open-webui
     chart: open-webui/open-webui
-    version: 8.18.0
+    version: 18.5.0
+    atomic: false
     values:
       - values/common/storage-longhorn.yaml
       - values/open-webui/base.yaml
       {{- if isFile "values/open-webui/override2.yaml" }}
       - values/open-webui/override2.yaml
       {{- end }}
+    set:
+      - name: image.tag
+        value: '0.13.5@sha256:e0dc5a8bf5c71cadf339d1e7b9408b357da75fb2854f82cad57a1609fadf2a22'
 
   - name: glance
     createNamespace: true
@@ -64,6 +83,8 @@ releases:
       - values/glance/override2.yaml
       {{- end }}
     set:
+      - name: image.tag
+        value: 'v0.8.8@sha256:4d7445bc7971836858ffddee5d7501f1efbabb6e694a45b1dde1a789bb1943bb'
       {{- if isFile "values/glance/proxmox-widget.yaml" }}
       - name: config.files.proxmox-widget
         value: {{ readFile "values/glance/proxmox-widget.yaml" | quote }}
@@ -77,12 +98,15 @@ releases:
     createNamespace: false
     namespace: glance
     chart: oci://ghcr.io/lukasdietrich/glance-k8s/chart/glance-k8s
-    version: "v0.4.1"
+    version: "v0.5.9"
     values:
       - values/glance-k8s/base.yaml
       {{- if isFile "values/glance-k8s/override2.yaml" }}
       - values/glance-k8s/override2.yaml
       {{- end }}
+    set:
+      - name: image.tag
+        value: 'v0.5.9@sha256:354aaf3a6d82cbd7f0e1288d67eac64a24382424f474424aae74b953afaba16b'
 
   - name: nextcloud
     createNamespace: true
