@@ -112,7 +112,7 @@ releases:
     createNamespace: true
     namespace: nextcloud
     chart: nextcloud/nextcloud
-    version: 8.9.1
+    version: 9.1.4
     atomic: false
     values:
       - values/common/storage-longhorn.yaml
@@ -122,4 +122,4 @@ releases:
       {{- end }}
     set:
       - name: image.tag
-        value: '32.0.15-apache@sha256:5beceff30e2d8f903efc286ee0291eb22d07f2cc3475cb869018de84e03f27e4'
+        value: '33.0.11-apache@sha256:c62ca81aa5ba8db04e137f296031312cbfeb166a34311a94a730cedd7ee48906'
